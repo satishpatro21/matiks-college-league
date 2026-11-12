@@ -46,7 +46,7 @@ There is **no public landing page**: `/` sends admins to `/admin`, POCs to `/col
 
 | Page | URL | What it does |
 | --- | --- | --- |
-| Sign in / Create account | /login | Glass card: password, magic link, forgot password, **Create account** (name, phone, email, password; email confirmation on). Cloudflare Turnstile on every action; the token goes to Supabase as `captchaToken` (Supabase Captcha protection covers sign-in too) |
+| Sign in / Create account | /login | Glass card: password, magic link, forgot password, **Create account** (name, phone, email, password; email confirmation on). No captcha |
 | Register | /college | First screen for a POC with no college: the registration form. Afterwards: status (Pending / Approved / Denied + reason), edit while pending or denied, Resubmit after a denial |
 | Chat | /college/chat | Their college's chat with Matiks admins (Realtime) |
 | Winners | /college/winners | The winners editor (POC rules unchanged; paid winners locked) |
@@ -82,10 +82,10 @@ login email doesn't end with the college domain, admins see an "Email domain mis
 1. **College** — type-ahead search over `colleges`; "My college isn't listed" → name, city, state, type
 2. **POC details** — name, college email, phone (Indian mobile, 10 digits, WhatsApp), year, course, Matiks username
 3. **Team** — team name + teammates (name, email, Matiks username). Optional; can finish later in /my
-4. **Review & submit** — summary, consent checkbox (rules + data use), Turnstile captcha
+4. **Review & submit** — summary, consent checkbox (rules + data use)
 
 On submit (server action):
-- validate with zod, verify Turnstile, rate-limit by email/phone
+- validate with zod, rate-limit by email/phone
 - if college already registered for the active league → show "already registered" with POC first name only, offer to contact them
 - insert college (if new) + registration (status `pending`) + POC contact + participants
 - save utm_source / utm_medium / utm_campaign / utm_content / ref from the URL (persist from first landing via cookie)
@@ -149,7 +149,7 @@ Every table: "Export to Excel" and "Export CSV" of the current filtered view (ad
 - Students (magic link) can read/update only registrations where `poc_email` = their login email, and that registration's contacts/participants
 - Admin routes guarded by `src/proxy.ts` (Next.js 16 proxy, formerly middleware) + `is_admin()`; writes require `is_admin_writer()`
 - Registration inserts go through a server action using the service role client after validation
-- Turnstile captcha + rate limit on the registration action
+- Rate limit on the registration action (no captcha), one registration per account, admin approval
 - Privacy note + consent checkbox on the form; no phones/emails on public pages (India DPDP Act)
 
 ---

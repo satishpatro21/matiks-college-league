@@ -52,10 +52,10 @@ Read the "Student panel" section of docs/SPEC.md.
    step 1 college (type-ahead using /api/colleges/search, or "My college isn't listed" → name, city, state, type);
    step 2 POC (name, email, 10-digit Indian mobile, year, course, Matiks username);
    step 3 team name + teammates (add/remove rows; optional);
-   step 4 review + consent checkbox + Cloudflare Turnstile widget.
+   step 4 review + consent checkbox.
    Progress bar, back/next, keeps data between steps, works perfectly at 375px.
 4. Server action `submitRegistration` in `src/app/register/actions.ts`:
-   validate with the same zod schema; verify Turnstile with TURNSTILE_SECRET_KEY; check the active league
+   validate with the same zod schema; check the active league
    has registration_open (read with `getActiveLeagueFresh()`, never the cached `getActiveLeague()`); find-or-create the college (by normalized name); if a registration already exists
    for this college + league return an "already registered" result with the POC's first name only;
    insert registration (pending) + POC contact + participants using the admin client; read UTM/ref from the cookie.
@@ -261,8 +261,7 @@ Follow-ups deferred from Phase 3 — must be done before registrations open publ
 - [ ] Lovable dark theme applied everywhere (Phase 5; CLAUDE.md rule 8).
 - [ ] Replace every `TODO` in landing copy (`src/app/(public)/content.ts`), success page and form
       (rules/privacy links, support contact, Matiks app link, social links).
-- [ ] Real Turnstile keys in Vercel (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) and
-      `NEXT_PUBLIC_SITE_URL` set to the production domain.
+- [ ] `NEXT_PUBLIC_SITE_URL` set to the production domain in Vercel.
 - [ ] Supabase email templates (invite, magic link, recovery) point at `/auth/callback` (Phase 9).
 - [ ] Resend: verify the sending domain, then set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel. Without the key no
       league emails go out (they're logged as skipped) and invites fall back to Supabase's own invite email.

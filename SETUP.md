@@ -7,7 +7,7 @@ Run these in your terminal, in order.
 - GitHub: create an empty repo `matiks-college-league` (no README)
 - Supabase: new project `matiks-college-league`, region **Mumbai (ap-south-1)**, save the DB password
 - Vercel: you'll import the repo in step 7
-- Cloudflare Turnstile and Resend: can wait until Phase 3 / Phase 8
+- Resend: can wait until Phase 8
 
 ## 2. Create the Next.js project
 

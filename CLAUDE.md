@@ -20,12 +20,11 @@ Always read the relevant part of SPEC.md before building a feature.
 - Supabase: Postgres, Auth, Storage (project region: Mumbai)
 - Forms: react-hook-form + zod (same zod schema on client and server)
 - Emails: none, except Supabase's password reset and the optional college-email code (Resend). No confirmation email:
-  sign-up is a server action (`src/app/login/actions.ts`: Turnstile check, account created confirmed, signed in at once),
+  sign-up is a server action (`src/app/login/actions.ts`: account created confirmed, signed in at once),
   so it never depends on Supabase's "Confirm email" setting; admins add POCs without email (pending_access + a WhatsApp message); POC access comes only
   from `college_access` (never from matching `poc_email`, migration 0009). Everything else is in-app notifications.
 - Realtime: Supabase Realtime (chat, notifications). Logos: Supabase Storage bucket `logos`
-- Captcha: Cloudflare Turnstile, widget mode Invisible (nothing shown; runs on submit), on every /login action,
-  verified by Supabase Auth (Attack Protection › Captcha) and by the sign-up action
+- No captcha. Abuse protection: one registration per account, admin approval, the registration rate limit
 - Hosting: Vercel, auto-deploys from GitHub `main`
 
 ## Folder conventions

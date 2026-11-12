@@ -1,9 +1,8 @@
 "use client";
 
 import { ArrowLeftIcon, Loader2Icon, MailIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
-import { Turnstile, TURNSTILE_SITE_KEY, type TurnstileHandle } from "@/components/turnstile";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -19,14 +18,12 @@ const GOOGLE_LOGIN_ENABLED = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN === "tr
 export type Mode = "password" | "forgot" | "signup";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const CAPTCHA_FAILED = "Security check failed, please try again";
 
 /** Supabase auth errors in plain words. */
 function friendly(message: string) {
   if (/email rate limit/i.test(message)) return "We can't send more emails right now. Please try again in an hour.";
   if (/rate limit|security purposes|too many/i.test(message)) return "Too many tries. Wait a minute, then try again.";
   if (/invalid.*email|unable to validate email/i.test(message)) return "Enter a valid email address.";
-  if (/captcha/i.test(message)) return CAPTCHA_FAILED;
   return message;
 }
 
@@ -39,37 +36,21 @@ export function LoginForm({ next, initialMode = "password" }: { next?: string; i
   const [pending, setPending] = useState<"password" | "reset" | "google" | "signup" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
-  // Cloudflare Turnstile, invisible: a fresh single-use token is fetched on each submit. Supabase checks it on sign-in
-  // and password reset (Attack Protection › Captcha); sign-up checks it on our server.
-  const turnstile = useRef<TurnstileHandle>(null);
   const continueUrl = `/auth/continue${next ? `?next=${encodeURIComponent(safeNext(next, "/"))}` : ""}`;
   const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(continueUrl)}`;
 
-  /**
-   * Runs one request: `invalid` (form checks, before spending a security check), then `fn` with the Turnstile token
-   * (undefined when no captcha is configured, or for Google).
-   */
-  async function run(kind: NonNullable<typeof pending>, invalid: string | null, fn: (captcha: string | undefined) => Promise<string | null>) {
+  /** Runs one request: `invalid` (the form's own checks) first, then `fn`, whose result is the error to show. */
+  async function run(kind: NonNullable<typeof pending>, invalid: string | null, fn: () => Promise<string | null>) {
     setError(invalid);
     if (invalid) return;
     setPending(kind);
-    let captcha: string | undefined;
-    if (kind !== "google" && TURNSTILE_SITE_KEY) {
-      const token = await turnstile.current?.getToken();
-      if (!token) {
-        setError(CAPTCHA_FAILED);
-        setPending(null);
-        return;
-      }
-      captcha = token;
-    }
-    setError(await fn(captcha));
+    setError(await fn());
     setPending(null);
   }
 
   const passwordLogin = () =>
-    run("password", !EMAIL_RE.test(email.trim()) ? "Enter a valid email address." : !password ? "Enter your password." : null, async (captcha) => {
-      const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken: captcha } });
+    run("password", !EMAIL_RE.test(email.trim()) ? "Enter a valid email address." : !password ? "Enter your password." : null, async () => {
+      const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
       if (error) return error.message === "Invalid login credentials" ? "Wrong email or password." : friendly(error.message);
       // Full navigation so src/proxy.ts and the role routing see the new session cookies.
       // Full page load on purpose: /auth/continue is a route handler redirect, and the new
@@ -80,10 +61,9 @@ export function LoginForm({ next, initialMode = "password" }: { next?: string; i
     });
 
   const resetPassword = () =>
-    run("reset", EMAIL_RE.test(email.trim()) ? null : "Enter a valid email address.", async (captcha) => {
+    run("reset", EMAIL_RE.test(email.trim()) ? null : "Enter a valid email address.", async () => {
       const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-        captchaToken: captcha,
       });
       if (error) return friendly(error.message);
       // Same message whether or not the account exists, so this form can't be used to probe emails.
@@ -95,8 +75,8 @@ export function LoginForm({ next, initialMode = "password" }: { next?: string; i
   // them in (./actions.ts), so they go straight to the Register tab. Name and phone go into the auth metadata.
   const signUp = () => {
     const parsed = signUpSchema.safeParse({ name, phone, email, password });
-    return run("signup", parsed.success ? null : (parsed.error.issues[0]?.message ?? "Check the form."), async (captcha) => {
-      const result = await createAccount({ name, phone, email, password }, captcha ?? "");
+    return run("signup", parsed.success ? null : (parsed.error.issues[0]?.message ?? "Check the form."), async () => {
+      const result = await createAccount({ name, phone, email, password });
       if (!result.ok) return result.error;
       // Full load so the proxy sees the new session cookies; a co-lead link (?next=/j/CODE) continues there.
       window.location.assign(next ? continueUrl : "/college");
@@ -134,7 +114,6 @@ export function LoginForm({ next, initialMode = "password" }: { next?: string; i
         void (mode === "password" ? passwordLogin() : mode === "signup" ? signUp() : resetPassword());
       }}
     >
-      <Turnstile ref={turnstile} action={mode === "signup" ? "signup" : mode === "forgot" ? "reset" : "login"} />
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
