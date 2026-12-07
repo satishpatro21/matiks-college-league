@@ -19,7 +19,7 @@ export function SuccessHero({ college }: { college: string }) {
         <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">You&apos;re registered</p>
         <h1 className="text-5xl">{college} is in the queue!</h1>
         <p className="mt-2 text-foreground/85">
-          A Matiks admin reviews it soon. Meanwhile, share your invite link: every batchmate who plays counts, and your college card unlocks once you&apos;re approved.
+          A Matiks admin reviews it soon. Meanwhile, add your co-leads below. Your college card unlocks once you&apos;re approved.
         </p>
       </div>
     </Glass>

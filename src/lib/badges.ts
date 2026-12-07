@@ -5,7 +5,6 @@ export const BADGES = [
   { key: "club_200", label: "200 club", emoji: "🔥", how: "Reach 200 players" },
   { key: "club_400", label: "400 club", emoji: "⚡", how: "Reach 400 players" },
   { key: "club_600", label: "600 club", emoji: "🚀", how: "Reach 600 players" },
-  { key: "recruiter", label: "Recruiter", emoji: "📣", how: "5+ people play or register through your invite link" },
   { key: "champion", label: "Champion", emoji: "🏆", how: "Finish the league with every prize paid" },
 ] as const;
 

@@ -12,7 +12,6 @@ import { BadgesCard } from "@/components/portal/badges-card";
 import { CertificatesCard } from "@/components/portal/certificates-card";
 import { CollegeCardShare } from "@/components/portal/college-card-share";
 import { EditDetailsForm } from "@/components/portal/edit-details-form";
-import { InviteCard } from "@/components/portal/invite-card";
 import { CampusPass } from "@/components/portal/campus-pass";
 import { SquadCard } from "@/components/portal/squad-card";
 import { StatusTracker } from "@/components/portal/status-tracker";
@@ -114,7 +113,7 @@ async function Register({ searchParams }: Pick<PageProps<"/college">, "searchPar
   const supabase = await createClient();
   // Time-based badges (e.g. Champion once the league is over) are checked on open; the database awards + notifies.
   if (selected.status === "approved") await supabase.rpc("refresh_my_badges", { p_registration_id: selected.id });
-  const [row, { data: own }, detail, invite, { data: certificates }, { data: collegeRow }, { data: badges }] = await Promise.all([
+  const [row, { data: own }, detail, { data: certificates }, { data: collegeRow }, { data: badges }] = await Promise.all([
     getOverviewRow(selected.id),
     // The registration's own columns: the view's logo falls back to the college master record's.
     supabase
@@ -123,8 +122,6 @@ async function Register({ searchParams }: Pick<PageProps<"/college">, "searchPar
       .eq("id", selected.id)
       .maybeSingle(),
     getRegistrationDetail(selected.id),
-    // The POC's personal invite link (made on first visit) + people who came through it.
-    supabase.rpc("my_invite", { p_registration_id: selected.id }).then(({ data }) => data?.[0] ?? null),
     supabase.from("certificates").select("id, recipient_name, issued_at, hidden").eq("registration_id", selected.id).order("issued_at"),
     supabase.from("registrations").select("colleges(slug)").eq("id", selected.id).maybeSingle(),
     supabase.from("badges").select("badge").eq("registration_id", selected.id),
@@ -187,11 +184,9 @@ async function Register({ searchParams }: Pick<PageProps<"/college">, "searchPar
       )}
       {registered && pass}
       {registered && squad}
-      {registered && invite && <InviteCard code={invite.code} plays={invite.plays} registrations={invite.registrations} collegeName={row.college_name ?? ""} siteUrl={siteUrl} highlight />}
       <StatusTracker row={row} />
       {!registered && pass}
       {!registered && squad}
-      {!registered && invite && <InviteCard code={invite.code} plays={invite.plays} registrations={invite.registrations} collegeName={row.college_name ?? ""} siteUrl={siteUrl} />}
       <Glass className="p-5 sm:p-6">
         <PrizeProgress players={row.participant_count ?? 0} country={(row.country ?? "india") as Country} />
       </Glass>

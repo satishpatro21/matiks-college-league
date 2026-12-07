@@ -46,7 +46,7 @@ export function StatusTracker({ row }: { row: OverviewRow }) {
       : live
         ? "Your league is on. Rally your batch!"
         : approved
-          ? "You're in! Share your college card and invite link."
+          ? "You're in! Share your college card with your batch."
           : "Usually within a day. You'll get a notification here.";
 
   return (

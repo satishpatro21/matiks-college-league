@@ -1,7 +1,7 @@
 "use client";
 
 import { MedalIcon } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import { Glass } from "@/components/glass";
@@ -15,7 +15,9 @@ const seenKey = (id: string) => `mcl_badges_seen_${id}`;
  * Badges in the POC panel (earned + locked with how to earn). A new badge since this device last looked: confetti +
  * a toast (once per device; the database also sent a notification). Approval itself is celebrated by the tracker.
  */
-export function BadgesCard({ registrationId, earned }: { registrationId: string; earned: string[] }) {
+export function BadgesCard({ registrationId, earned: all }: { registrationId: string; earned: string[] }) {
+  // Only badges still offered (the database may hold retired ones, e.g. the old invite-link "recruiter").
+  const earned = useMemo(() => all.filter((b) => BADGES.some((x) => x.key === b)), [all]);
   useEffect(() => {
     try {
       const seen = new Set<string>(JSON.parse(localStorage.getItem(seenKey(registrationId)) ?? "[]"));
