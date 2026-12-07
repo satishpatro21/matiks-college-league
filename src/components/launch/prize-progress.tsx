@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-import { formatINR, prizeProgress } from "@/lib/league";
+import { formatINR, POC_GOODIES, prizeProgress, prizeSplit, prizeTier } from "@/lib/league";
 import { cn } from "@/lib/utils";
 import type { Country } from "@/lib/validation/portal";
 
 /**
- * "212 / 400 players: 188 more to unlock ₹7,500", animated in on mount (instant with reduced motion).
+ * "212 / 301 players: 89 more to unlock ₹4,500", animated in on mount (instant with reduced motion).
  * USA has no auto tiers (prize set by admins), so it shows players only.
  */
 export function PrizeProgress({ players, country = "india", className }: { players: number; country?: Country; className?: string }) {
@@ -18,6 +18,8 @@ export function PrizeProgress({ players, country = "india", className }: { playe
     return () => cancelAnimationFrame(id);
   }, [p.pct]);
   const count = new Intl.NumberFormat("en-IN").format(p.players);
+  const tier = prizeTier(p.players);
+  const [first, second, third] = prizeSplit(tier.amount);
 
   if (country === "usa") {
     return (
@@ -53,6 +55,10 @@ export function PrizeProgress({ players, country = "india", className }: { playe
         ) : (
           "Top prize tier unlocked 🏆"
         )}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Top 3 get 🥇 {formatINR(first)} · 🥈 {formatINR(second)} · 🥉 {formatINR(third)}
+        {tier.merch ? ` + ${tier.merch} Matiks merch` : ""}. {POC_GOODIES} Campus Leads get goodies.
       </p>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatINR, PRIZE_TIERS } from "@/lib/league";
+import { formatINR, PRIZE_TIERS, tierRange } from "@/lib/league";
 import { cn } from "@/lib/utils";
 import { TARGET_MAX, TARGET_MIN, type Country } from "@/lib/validation/portal";
 
@@ -45,12 +45,12 @@ export function SquadTarget({ value, onChange, country, id }: { value: number; o
       {usa ? (
         <p className="text-center text-sm text-muted-foreground">USA prize pools are set per college by Matiks.</p>
       ) : (
-        <ol className="grid grid-cols-4 gap-1.5" aria-label="Prize tiers">
+        <ol className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Prize tiers">
           {TIERS.map((t) => {
             const on = t === tier;
             return (
               <li
-                key={t.min}
+                key={t.tier}
                 aria-current={on ? "true" : undefined}
                 className={cn(
                   "rounded-xl bg-white/4 px-1 py-2 text-center text-[11px] font-bold text-muted-foreground transition-colors",
@@ -58,7 +58,7 @@ export function SquadTarget({ value, onChange, country, id }: { value: number; o
                 )}
               >
                 <span className={cn("block font-display text-xl leading-tight sm:text-2xl", on ? "text-primary" : "text-foreground/45")}>{formatINR(t.amount)}</span>
-                {t.min ? `${t.min}+` : "any"}
+                {tierRange(t)}
               </li>
             );
           })}

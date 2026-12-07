@@ -44,17 +44,44 @@ export const REVIEW_LABELS: Record<ReviewStatus, string> = {
   rejected: "Denied",
 };
 
-/** Auto prize pool by participant count. Must match calc_prize_pool() in migration 0003. */
+/**
+ * India prize tiers by participant count (highest first). Must match calc_prize_pool() / calc_merch_count() in
+ * migration 0010. `merch` = Matiks merch prizes for that college's players.
+ */
 export const PRIZE_TIERS = [
-  { min: 600, amount: 10000 },
-  { min: 400, amount: 7500 },
-  { min: 200, amount: 5000 },
-  { min: 0, amount: 3000 },
+  { tier: 6, min: 751, max: null, amount: 10000, merch: 15 },
+  { tier: 5, min: 601, max: 750, amount: 8500, merch: 10 },
+  { tier: 4, min: 451, max: 600, amount: 6500, merch: 7 },
+  { tier: 3, min: 301, max: 450, amount: 4500, merch: 5 },
+  { tier: 2, min: 151, max: 300, amount: 2500, merch: 3 },
+  { tier: 1, min: 0, max: 150, amount: 1500, merch: 0 },
 ] as const;
 
-export function calcPrizePool(participantCount: number): number {
+export type PrizeTier = (typeof PRIZE_TIERS)[number];
+
+/** How many POCs (Campus Leads) per college get Matiks goodies. */
+export const POC_GOODIES = 3;
+
+export function prizeTier(participantCount: number): PrizeTier {
   const count = Math.max(0, Math.floor(participantCount) || 0);
-  return PRIZE_TIERS.find((t) => count >= t.min)!.amount;
+  return PRIZE_TIERS.find((t) => count >= t.min)!;
+}
+
+export function calcPrizePool(participantCount: number): number {
+  return prizeTier(participantCount).amount;
+}
+
+/** "0 – 150", "751+" */
+export const tierRange = (t: PrizeTier) => (t.max == null ? `${t.min}+` : `${t.min} – ${t.max}`);
+
+/**
+ * The pool split 3:2:1 between the top 3 players, in whole rupees that add up to the pool
+ * (₹2,500 → ₹1,250 / ₹833 / ₹417).
+ */
+export function prizeSplit(pool: number): [number, number, number] {
+  const first = Math.round(pool / 2);
+  const second = Math.round(pool / 3);
+  return [first, second, Math.max(0, pool - first - second)];
 }
 
 /**

@@ -13,7 +13,7 @@ import { Sticker } from "@/components/stickers";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getActivityFeed, getCollegeRace, getHomeStats } from "@/lib/data/public";
-import { formatINR, PRIZE_TIERS } from "@/lib/league";
+import { formatINR, POC_GOODIES, PRIZE_TIERS, prizeSplit, tierRange } from "@/lib/league";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   { n: "1", title: "Register your college", body: "Create an account and tell us your college and league dates. A Matiks admin approves it." },
-  { n: "2", title: "Rally your batch", body: "Share your invite link and the 30-second duel. More players unlock a bigger prize pool." },
+  { n: "2", title: "Rally your batch", body: "Share the 30-second duel with your batch. More players unlock a bigger prize pool." },
   { n: "3", title: "Play and win", body: "Run your league on the Matiks app, add your winners and we pay the prizes." },
 ];
 
@@ -31,7 +31,7 @@ const FAQ = [
   { q: "What is the Matiks College League?", a: "An inter-college mind sports league by Matiks: colleges compete on the Matiks app, and the prize pool grows with each college's turnout." },
   { q: "Who can register a college?", a: "Any student or staff member who wants to lead it (we call them the Campus Lead). Create an account, register your college, and a Matiks admin approves it, usually within a day." },
   { q: "Does it cost anything?", a: "No. Registering and playing are free." },
-  { q: "How does the prize pool work?", a: `It grows with your college's players: ${[...PRIZE_TIERS].reverse().map((t) => (t.min ? `${t.min}+ → ${formatINR(t.amount)}` : `any turnout → ${formatINR(t.amount)}`)).join(" · ")}.` },
+  { q: "How does the prize pool work?", a: `It grows with your college's players: ${[...PRIZE_TIERS].reverse().map((t) => `${tierRange(t)} → ${formatINR(t.amount)}`).join(" · ")}. The top 3 players split it 3:2:1, and ${POC_GOODIES} Campus Leads per college get Matiks goodies.` },
   { q: "When does the league start?", a: "Each college picks its own league dates when registering." },
   { q: "Do I need the Matiks app?", a: "The 30-second duel here needs nothing. League matches are played on the Matiks app." },
 ];
@@ -107,16 +107,28 @@ export default function HomePage() {
           <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Prize pool grows with your turnout</p>
           <h2 className="text-5xl sm:text-6xl">Bring more players, unlock more</h2>
         </div>
-        <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {[...PRIZE_TIERS].reverse().map((t, i, all) => (
-            <Glass asChild key={t.min} className={i === all.length - 1 ? "shadow-[inset_0_0_0_1px_rgb(177_250_99/0.4),var(--glass-edge),var(--glass-drop)]" : undefined}>
-              <li className="p-5">
-                <span className="block font-display text-5xl text-primary">{formatINR(t.amount)}</span>
-                <span className="text-foreground/85">{t.min ? `${t.min}+ players` : "Any turnout"}</span>
-              </li>
-            </Glass>
-          ))}
+        <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {[...PRIZE_TIERS].reverse().map((t, i, all) => {
+            const [first, second, third] = prizeSplit(t.amount);
+            return (
+              <Glass asChild key={t.tier} className={i === all.length - 1 ? "shadow-[inset_0_0_0_1px_rgb(177_250_99/0.4),var(--glass-edge),var(--glass-drop)]" : undefined}>
+                <li className="space-y-2 p-5">
+                  <span className="block text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+                    Tier {t.tier} · {tierRange(t)} players
+                  </span>
+                  <span className="block font-display text-5xl text-primary">{formatINR(t.amount)}</span>
+                  <span className="block font-mono text-xs text-foreground/85">
+                    🥇 {formatINR(first)} · 🥈 {formatINR(second)} · 🥉 {formatINR(third)}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">{t.merch ? `+ ${t.merch} Matiks merch` : "No merch at this tier"}</span>
+                </li>
+              </Glass>
+            );
+          })}
         </ol>
+        <p className="text-sm text-foreground/85">
+          Top 3 players split the pool <span className="font-semibold text-primary">3 : 2 : 1</span>. {POC_GOODIES} Campus Leads per college get Matiks goodies.
+        </p>
         <p className="text-sm text-muted-foreground">India. USA prize pools are set per college.</p>
       </section>
 
