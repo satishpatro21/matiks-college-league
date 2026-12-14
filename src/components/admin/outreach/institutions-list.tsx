@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarDaysIcon, ExternalLinkIcon, PencilIcon, UsersRoundIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export type InstitutionRow = Pick<
   | "undergrad_size"
   | "control"
   | "scorecard_id"
-> & { contactsFound: number };
+> & { contactsFound: number; contactsToReview: number };
 
 const pill = "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
 
@@ -77,7 +78,11 @@ export function InstitutionsList({ rows, isWriter }: { rows: InstitutionRow[]; i
                 </span>
                 <span className={cn(pill, STATUS_STYLES[r.status])}>{STATUS_LABELS[r.status]}</span>
               </div>
-              <div className="w-36" title={`${r.contactsFound} of ${CONTACT_TARGET} contacts found`}>
+              <Link
+                href={`/admin/outreach/contacts?institution=${r.id}`}
+                className="block w-40 rounded-lg p-1 hover:bg-white/5"
+                title={`${r.contactsFound} of ${CONTACT_TARGET} contacts found`}
+              >
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <UsersRoundIcon className="size-3.5" aria-hidden />
                   <span>
@@ -87,7 +92,8 @@ export function InstitutionsList({ rows, isWriter }: { rows: InstitutionRow[]; i
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/8" aria-hidden>
                   <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                 </div>
-              </div>
+                {r.contactsToReview > 0 && <p className="mt-1 text-[11px] font-semibold text-status-pending-fg">+{r.contactsToReview} to review</p>}
+              </Link>
               <div className="ml-auto flex items-center gap-0.5">
                 {r.spring_term_start && (
                   <span className="mr-1 hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex" title="Spring term starts">

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { InstitutionsList, type InstitutionRow } from "@/components/admin/outreach/institutions-list";
 import { OutreachFilters } from "@/components/admin/outreach/outreach-filters";
+import { OutreachTabs } from "@/components/admin/outreach/outreach-tabs";
 import { OutreachToolbar } from "@/components/admin/outreach/outreach-toolbar";
 import { UrlSearch } from "@/components/admin/url-search";
 import { Glass } from "@/components/glass";
@@ -13,7 +14,17 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireAdmin } from "@/lib/auth/admin";
 import { Constants } from "@/lib/database.types";
-import { countryName, type InstitutionStatus, type InstitutionType } from "@/lib/outreach/constants";
+import {
+  countryName,
+  INSTITUTION_STATUSES,
+  INSTITUTION_TYPES,
+  PRIORITY_LABELS,
+  STATUS_LABELS,
+  TYPE_LABELS,
+  type InstitutionStatus,
+  type InstitutionType,
+} from "@/lib/outreach/constants";
+import { contactCounts, countToReview } from "@/lib/outreach/data";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Outreach" };
@@ -33,11 +44,19 @@ export default function OutreachPage({ searchParams }: PageProps<"/admin/outreac
           <Toolbar />
         </Suspense>
       </div>
+      <Suspense fallback={<div className="h-9" />}>
+        <Tabs />
+      </Suspense>
       <Suspense fallback={<Skeleton className="h-[28rem] w-full rounded-3xl" />}>
         <Institutions searchParams={searchParams} />
       </Suspense>
     </div>
   );
+}
+
+async function Tabs() {
+  await requireAdmin();
+  return <OutreachTabs active="institutions" toReview={await countToReview(await createClient())} />;
 }
 
 async function Toolbar() {
@@ -87,7 +106,12 @@ async function Institutions({ searchParams }: Pick<PageProps<"/admin/outreach">,
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filtered = !!(q || country || state || type || status || priority);
-  const rows: InstitutionRow[] = (data ?? []).map((r) => ({ ...r, contactsFound: 0 }));
+  const counts = await contactCounts(supabase, (data ?? []).map((r) => r.id));
+  const rows: InstitutionRow[] = (data ?? []).map((r) => ({
+    ...r,
+    contactsFound: counts.get(r.id)?.found ?? 0,
+    contactsToReview: counts.get(r.id)?.toReview ?? 0,
+  }));
   const pageHref = (n: number) => {
     const next = new URLSearchParams();
     for (const [k, v] of Object.entries(params)) if (typeof v === "string" && v && k !== "page") next.set(k, v);
@@ -99,8 +123,18 @@ async function Institutions({ searchParams }: Pick<PageProps<"/admin/outreach">,
     <Glass className="space-y-3 p-2 sm:p-3">
       <div className="flex flex-col gap-3 p-1 lg:flex-row lg:items-center lg:justify-between">
         <OutreachFilters
-          countries={places.countries.map((c) => ({ value: c, label: countryName(c) }))}
-          states={(country ? places.states.filter((s) => s.country === country) : places.states).map((s) => s.state)}
+          menus={[
+            { key: "country", label: "Country", all: "All countries", clears: ["state"], options: places.countries.map((c) => ({ value: c, label: countryName(c) })) },
+            {
+              key: "state",
+              label: "State",
+              all: "All states",
+              options: [...new Set((country ? places.states.filter((s) => s.country === country) : places.states).map((s) => s.state))].map((s) => ({ value: s, label: s })),
+            },
+            { key: "type", label: "Type", all: "All types", options: INSTITUTION_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t] })) },
+            { key: "priority", label: "Priority", all: "All priorities", options: ([1, 2, 3] as const).map((p) => ({ value: String(p), label: PRIORITY_LABELS[p] })) },
+            { key: "status", label: "Status", all: "All statuses", options: INSTITUTION_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] })) },
+          ]}
         />
         <UrlSearch placeholder="Search name or city…" className="lg:w-72" />
       </div>

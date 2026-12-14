@@ -70,3 +70,80 @@ export const scorecardFilterSchema = z.object({
 export type ScorecardFilters = z.input<typeof scorecardFilterSchema>;
 
 export const MAX_CSV_ROWS = 3000;
+
+// ---------- Contacts ----------
+
+const INSTAGRAM_URL = /^https?:\/\/(www\.)?instagram\.com\/([A-Za-z0-9._]{1,30})\/?(\?.*)?$/i;
+
+/** One contact: type-specific value checks, and the "office phones only" rule (never a student's personal number). */
+export const contactSchema = z
+  .object({
+    id: z.uuid().optional(),
+    institutionId: z.uuid("Pick an institution"),
+    fullName: optionalText(160),
+    roleTitle: optionalText(200),
+    orgName: optionalText(200),
+    contactType: z.enum(Constants.public.Enums.outreach_contact_type, "Contact type: email, instagram, linkedin, discord, contact_form or office_phone"),
+    contactValue: z.string().trim().min(3, "Contact value is required").max(500),
+    sourceUrl: z
+      .string()
+      .trim()
+      .min(1, "Source URL is required")
+      .max(2000)
+      .transform((v, ctx) => {
+        const url = normalizeUrl(v);
+        if (!url) ctx.addIssue({ code: "custom", message: "Source URL isn't a valid link" });
+        return url ?? "";
+      }),
+    detail: optionalText(600),
+    confidence: z.enum(Constants.public.Enums.outreach_confidence).default("medium"),
+    audience: z.enum(Constants.public.Enums.outreach_audience).default("student_org"),
+    notes: optionalText(2000),
+  })
+  .transform((c, ctx) => {
+    let value = c.contactValue;
+    switch (c.contactType) {
+      case "email":
+        value = value.replace(/^mailto:/i, "").toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(value)) ctx.addIssue({ code: "custom", message: `"${c.contactValue}" isn't a valid email` });
+        break;
+      case "instagram": {
+        const m = value.match(INSTAGRAM_URL);
+        value = `@${(m ? m[2] : value).replace(/^@/, "")}`;
+        if (!/^@[A-Za-z0-9._]{1,30}$/.test(value)) ctx.addIssue({ code: "custom", message: `"${c.contactValue}" isn't an Instagram handle` });
+        break;
+      }
+      case "linkedin":
+        value = normalizeUrl(value) ?? "";
+        if (!/^https:\/\/([a-z]+\.)?linkedin\.com\/(in|company|school)\//i.test(value))
+          ctx.addIssue({ code: "custom", message: "LinkedIn: use the profile URL (linkedin.com/in/…)" });
+        break;
+      case "discord":
+        value = normalizeUrl(value) ?? "";
+        if (!/^https:\/\/(www\.)?(discord\.gg|discord\.com\/invite)\//i.test(value))
+          ctx.addIssue({ code: "custom", message: "Discord: use a public invite link (discord.gg/…)" });
+        break;
+      case "contact_form":
+        value = normalizeUrl(value) ?? "";
+        if (!value) ctx.addIssue({ code: "custom", message: "Contact form: use the form's URL" });
+        break;
+      case "office_phone":
+        if (c.audience === "student_org") ctx.addIssue({ code: "custom", message: "Phone numbers: office phones of faculty, staff or organizations only" });
+        if (!/^\+?[\d\s().-]{7,25}$/.test(value)) ctx.addIssue({ code: "custom", message: `"${c.contactValue}" isn't a phone number` });
+        break;
+    }
+    return { ...c, contactValue: value };
+  });
+
+export type ContactInput = z.input<typeof contactSchema>;
+export type ContactValues = z.output<typeof contactSchema>;
+
+/** A CSV row: the institution is named (and created if missing), not picked. */
+export type ContactCsvRow = Omit<ContactInput, "institutionId" | "id"> & {
+  institution: string;
+  state?: string | null;
+  institutionType?: string | null;
+  country?: string | null;
+};
+
+export const MAX_CONTACT_ROWS = 1000;

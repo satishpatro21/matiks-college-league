@@ -85,3 +85,95 @@ export function normalizeUrl(raw: string | null | undefined): string | null {
     return null;
   }
 }
+
+// ---------- Contacts ----------
+
+export type ContactType = Enums<"outreach_contact_type">;
+export type ContactStatus = Enums<"outreach_contact_status">;
+export type Confidence = Enums<"outreach_confidence">;
+export type Audience = Enums<"outreach_audience">;
+
+export const CONTACT_TYPES: readonly ContactType[] = ["email", "instagram", "linkedin", "discord", "contact_form", "office_phone"];
+export const CONTACT_TYPE_LABELS: Record<ContactType, string> = {
+  email: "Email",
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  discord: "Discord",
+  contact_form: "Contact form",
+  office_phone: "Office phone",
+};
+
+export const CONTACT_STATUSES: readonly ContactStatus[] = [
+  "pending_review",
+  "new",
+  "drafted",
+  "approved",
+  "sent",
+  "replied",
+  "captain",
+  "closed",
+  "do_not_contact",
+];
+export const CONTACT_STATUS_LABELS: Record<ContactStatus, string> = {
+  pending_review: "To review",
+  new: "New",
+  drafted: "Drafted",
+  approved: "Approved",
+  sent: "Sent",
+  replied: "Replied",
+  captain: "Captain",
+  closed: "Closed",
+  do_not_contact: "Do not contact",
+};
+/** Statuses an admin picks by hand (to review / do not contact have their own buttons). */
+export const SETTABLE_CONTACT_STATUSES: readonly ContactStatus[] = ["new", "drafted", "approved", "sent", "replied", "captain", "closed"];
+
+export const CONFIDENCES: readonly Confidence[] = ["high", "medium", "low"];
+export const CONFIDENCE_LABELS: Record<Confidence, string> = { high: "High", medium: "Medium", low: "Low" };
+
+export const AUDIENCES: readonly Audience[] = ["student_org", "faculty", "staff", "organization"];
+export const AUDIENCE_LABELS: Record<Audience, string> = {
+  student_org: "Student org",
+  faculty: "Faculty",
+  staff: "Staff",
+  organization: "Organization",
+};
+
+export const SUPPRESSION_REASONS = ["opted_out", "removal_request", "bounced", "other"] as const;
+export type SuppressionReason = (typeof SUPPRESSION_REASONS)[number];
+export const SUPPRESSION_REASON_LABELS: Record<SuppressionReason, string> = {
+  opted_out: "Opted out",
+  removal_request: "Asked to be removed",
+  bounced: "Email bounced",
+  other: "Other",
+};
+
+/** Same rule as the database's outreach_normalize_value(): lower-case, no leading @, no trailing slash. */
+export const normalizeContactValue = (v: string) => v.trim().toLowerCase().replace(/^@/, "").replace(/\/+$/, "");
+
+/** CSV / free-text contact type ("Instagram handle", "LinkedIn profile URL", "public Discord"…) → enum. */
+export function parseContactType(raw: string | null | undefined): ContactType | null {
+  const v = (raw ?? "").toLowerCase();
+  if (!v.trim()) return null;
+  if (v.includes("mail")) return "email";
+  if (v.includes("insta") || v === "ig") return "instagram";
+  if (v.includes("linkedin")) return "linkedin";
+  if (v.includes("discord")) return "discord";
+  if (v.includes("form")) return "contact_form";
+  if (v.includes("phone") || v.includes("tel")) return "office_phone";
+  return (CONTACT_TYPES as readonly string[]).includes(v.trim()) ? (v.trim() as ContactType) : null;
+}
+
+/** Where a contact's value opens: mailto, the profile, the form, a tel: link. */
+export function contactHref(type: ContactType, value: string): string | null {
+  switch (type) {
+    case "email":
+      return `mailto:${value}`;
+    case "instagram":
+      return /^https?:\/\//i.test(value) ? value : `https://www.instagram.com/${value.replace(/^@/, "")}/`;
+    case "office_phone":
+      return `tel:${value.replace(/[^\d+]/g, "")}`;
+    default:
+      return /^https?:\/\//i.test(value) ? value : null;
+  }
+}

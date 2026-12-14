@@ -879,6 +879,80 @@ export type Database = {
           },
         ]
       }
+      outreach_contacts: {
+        Row: {
+          audience: Database["public"]["Enums"]["outreach_audience"]
+          confidence: Database["public"]["Enums"]["outreach_confidence"]
+          contact_type: Database["public"]["Enums"]["outreach_contact_type"]
+          contact_value: string
+          created_at: string
+          created_by: string | null
+          detail: string | null
+          found_on: string
+          full_name: string | null
+          id: string
+          institution_id: string
+          mx_ok: boolean | null
+          normalized: string | null
+          notes: string | null
+          org_name: string | null
+          role_title: string | null
+          source_url: string
+          status: Database["public"]["Enums"]["outreach_contact_status"]
+          updated_at: string
+        }
+        Insert: {
+          audience?: Database["public"]["Enums"]["outreach_audience"]
+          confidence?: Database["public"]["Enums"]["outreach_confidence"]
+          contact_type: Database["public"]["Enums"]["outreach_contact_type"]
+          contact_value: string
+          created_at?: string
+          created_by?: string | null
+          detail?: string | null
+          found_on?: string
+          full_name?: string | null
+          id?: string
+          institution_id: string
+          mx_ok?: boolean | null
+          normalized?: string | null
+          notes?: string | null
+          org_name?: string | null
+          role_title?: string | null
+          source_url: string
+          status?: Database["public"]["Enums"]["outreach_contact_status"]
+          updated_at?: string
+        }
+        Update: {
+          audience?: Database["public"]["Enums"]["outreach_audience"]
+          confidence?: Database["public"]["Enums"]["outreach_confidence"]
+          contact_type?: Database["public"]["Enums"]["outreach_contact_type"]
+          contact_value?: string
+          created_at?: string
+          created_by?: string | null
+          detail?: string | null
+          found_on?: string
+          full_name?: string | null
+          id?: string
+          institution_id?: string
+          mx_ok?: boolean | null
+          normalized?: string | null
+          notes?: string | null
+          org_name?: string | null
+          role_title?: string | null
+          source_url?: string
+          status?: Database["public"]["Enums"]["outreach_contact_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_contacts_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       outreach_institutions: {
         Row: {
           calendar_url: string | null
@@ -1184,6 +1258,38 @@ export type Database = {
             referencedRelation: "leagues"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      suppression_list: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          normalized: string | null
+          note: string | null
+          reason: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          normalized?: string | null
+          note?: string | null
+          reason?: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          normalized?: string | null
+          note?: string | null
+          reason?: string
+          value?: string
+        }
+        Relationships: [
+
         ]
       }
       squad_invites: {
@@ -1601,6 +1707,25 @@ export type Database = {
       contact_role: "poc" | "captain" | "faculty"
       country: "india" | "usa"
       league_status: "draft" | "upcoming" | "live" | "completed"
+      outreach_audience: "student_org" | "faculty" | "staff" | "organization"
+      outreach_confidence: "high" | "medium" | "low"
+      outreach_contact_status:
+        | "pending_review"
+        | "new"
+        | "drafted"
+        | "approved"
+        | "sent"
+        | "replied"
+        | "captain"
+        | "closed"
+        | "do_not_contact"
+      outreach_contact_type:
+        | "email"
+        | "instagram"
+        | "linkedin"
+        | "discord"
+        | "contact_form"
+        | "office_phone"
       outreach_control: "public" | "private_nonprofit" | "for_profit"
       outreach_institution_status:
         | "not_started"
@@ -1752,6 +1877,20 @@ export const Constants = {
       contact_role: ["poc", "captain", "faculty"],
       country: ["india", "usa"],
       league_status: ["draft", "upcoming", "live", "completed"],
+      outreach_audience: ["student_org", "faculty", "staff", "organization"],
+      outreach_confidence: ["high", "medium", "low"],
+      outreach_contact_status: [
+        "pending_review",
+        "new",
+        "drafted",
+        "approved",
+        "sent",
+        "replied",
+        "captain",
+        "closed",
+        "do_not_contact",
+      ],
+      outreach_contact_type: ["email", "instagram", "linkedin", "discord", "contact_form", "office_phone"],
       outreach_control: ["public", "private_nonprofit", "for_profit"],
       outreach_institution_status: ["not_started", "researching", "contacting", "captain_signed", "closed"],
       outreach_institution_type: ["university", "college", "school", "organization"],
