@@ -5,7 +5,9 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { key: "institutions", href: "/admin/outreach", label: "Institutions" },
   { key: "contacts", href: "/admin/outreach/contacts", label: "Contacts" },
+  { key: "messages", href: "/admin/outreach/messages", label: "Messages" },
   { key: "suppression", href: "/admin/outreach/suppression", label: "Do not contact" },
+  { key: "settings", href: "/admin/outreach/settings", label: "Settings" },
 ] as const;
 
 /** Outreach sub-navigation; Contacts shows how many wait for review. */

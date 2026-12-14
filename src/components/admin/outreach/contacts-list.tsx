@@ -142,7 +142,8 @@ export function ContactsList({ rows, isWriter, reviewing }: { rows: ContactRow[]
           const Icon = ICONS[r.contact_type];
           const href = contactHref(r.contact_type, r.contact_value);
           const title = r.full_name || r.org_name || r.role_title || r.contact_value;
-          const sub = [r.full_name ? r.role_title : null, r.full_name || r.role_title ? r.org_name : null].filter(Boolean).join(" · ");
+          // Title is the person, else the club; the line under it adds what the title doesn't already say.
+          const sub = [r.role_title, title !== r.org_name ? r.org_name : null].filter(Boolean).join(" · ");
           const dnc = r.status === "do_not_contact";
           return (
             <li key={r.id} className={cn("glass-surface space-y-2 rounded-2xl px-4 py-3", dnc && "opacity-55")}>

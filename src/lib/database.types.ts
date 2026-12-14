@@ -1033,6 +1033,112 @@ export type Database = {
           },
         ]
       }
+      outreach_messages: {
+        Row: {
+          approved_at: string | null
+          body: string
+          channel: Database["public"]["Enums"]["outreach_channel"]
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          follow_up_1_due: string | null
+          follow_up_2_due: string | null
+          id: string
+          kind: Database["public"]["Enums"]["outreach_message_kind"]
+          personalization: Json
+          replied_at: string | null
+          reply_notes: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["outreach_message_status"]
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          body: string
+          channel: Database["public"]["Enums"]["outreach_channel"]
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          follow_up_1_due?: string | null
+          follow_up_2_due?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["outreach_message_kind"]
+          personalization?: Json
+          replied_at?: string | null
+          reply_notes?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["outreach_message_status"]
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          body?: string
+          channel?: Database["public"]["Enums"]["outreach_channel"]
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          follow_up_1_due?: string | null
+          follow_up_2_due?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["outreach_message_kind"]
+          personalization?: Json
+          replied_at?: string | null
+          reply_notes?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["outreach_message_status"]
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_messages_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outreach_settings: {
+        Row: {
+          company_name: string
+          contact_email: string
+          daily_cap: number
+          id: boolean
+          league_name: string
+          league_start: string
+          postal_address: string | null
+          sender_name: string
+          updated_at: string
+        }
+        Insert: {
+          company_name?: string
+          contact_email?: string
+          daily_cap?: number
+          id?: boolean
+          league_name?: string
+          league_start?: string
+          postal_address?: string | null
+          sender_name?: string
+          updated_at?: string
+        }
+        Update: {
+          company_name?: string
+          contact_email?: string
+          daily_cap?: number
+          id?: boolean
+          league_name?: string
+          league_start?: string
+          postal_address?: string | null
+          sender_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+
+        ]
+      }
       outreach_sources: {
         Row: {
           created_at: string
@@ -1069,6 +1175,38 @@ export type Database = {
             referencedRelation: "outreach_institutions"
             referencedColumns: ["id"]
           },
+        ]
+      }
+      outreach_templates: {
+        Row: {
+          audience: string
+          body: string
+          channel: string
+          id: string
+          kind: Database["public"]["Enums"]["outreach_message_kind"]
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          audience: string
+          body: string
+          channel: string
+          id?: string
+          kind: Database["public"]["Enums"]["outreach_message_kind"]
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          body?: string
+          channel?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["outreach_message_kind"]
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+
         ]
       }
       participants: {
@@ -1708,6 +1846,7 @@ export type Database = {
       country: "india" | "usa"
       league_status: "draft" | "upcoming" | "live" | "completed"
       outreach_audience: "student_org" | "faculty" | "staff" | "organization"
+      outreach_channel: "email" | "instagram" | "linkedin" | "discord" | "contact_form"
       outreach_confidence: "high" | "medium" | "low"
       outreach_contact_status:
         | "pending_review"
@@ -1727,6 +1866,8 @@ export type Database = {
         | "contact_form"
         | "office_phone"
       outreach_control: "public" | "private_nonprofit" | "for_profit"
+      outreach_message_kind: "initial" | "follow_up_1" | "follow_up_2"
+      outreach_message_status: "draft" | "approved" | "sent"
       outreach_institution_status:
         | "not_started"
         | "researching"
@@ -1878,6 +2019,7 @@ export const Constants = {
       country: ["india", "usa"],
       league_status: ["draft", "upcoming", "live", "completed"],
       outreach_audience: ["student_org", "faculty", "staff", "organization"],
+      outreach_channel: ["email", "instagram", "linkedin", "discord", "contact_form"],
       outreach_confidence: ["high", "medium", "low"],
       outreach_contact_status: [
         "pending_review",
@@ -1892,6 +2034,8 @@ export const Constants = {
       ],
       outreach_contact_type: ["email", "instagram", "linkedin", "discord", "contact_form", "office_phone"],
       outreach_control: ["public", "private_nonprofit", "for_profit"],
+      outreach_message_kind: ["initial", "follow_up_1", "follow_up_2"],
+      outreach_message_status: ["draft", "approved", "sent"],
       outreach_institution_status: ["not_started", "researching", "contacting", "captain_signed", "closed"],
       outreach_institution_type: ["university", "college", "school", "organization"],
       outreach_source_type: [
