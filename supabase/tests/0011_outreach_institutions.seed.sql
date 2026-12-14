@@ -1,0 +1,13 @@
+-- Users + admin profiles loaded before 0011 (personas for the RLS tests).
+insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data, email_confirmed_at, confirmation_sent_at, invited_at) values
+  ('00000000-0000-0000-0000-0000000000a1', 'admin@matiks.test', '{}', '{}', now(), now(), null),                         -- confirmed by link (old setup)
+  ('00000000-0000-0000-0000-0000000000a2', 'viewer@matiks.test', '{}', '{"providers": ["google"]}', now(), null, null),   -- Google
+  ('00000000-0000-0000-0000-0000000000a3', 'POC@iitb.test', '{"name": "Asha Kulkarni"}', '{}', now(), null, null),        -- auto-confirmed: unverified
+  ('00000000-0000-0000-0000-0000000000a4', 'invited@iitb.test', '{}', '{}', now(), null, now()),                         -- accepted an invite
+  ('00000000-0000-0000-0000-0000000000a5', 'poc@nitt.test', '{}', '{}', null, null, null),
+  ('00000000-0000-0000-0000-0000000000a6', 'stranger@gmail.test', '{}', '{}', now(), null, null);
+
+insert into public.admin_profiles (user_id, name, email, role) values
+  ('00000000-0000-0000-0000-0000000000a1', 'Ananya Admin', 'admin@matiks.test', 'admin'),
+  ('00000000-0000-0000-0000-0000000000a2', 'Vik Viewer',   'viewer@matiks.test', 'viewer');
+

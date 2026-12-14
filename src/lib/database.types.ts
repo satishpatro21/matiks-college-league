@@ -879,6 +879,124 @@ export type Database = {
           },
         ]
       }
+      outreach_institutions: {
+        Row: {
+          calendar_url: string | null
+          city: string | null
+          college_id: string | null
+          control: Database["public"]["Enums"]["outreach_control"] | null
+          country: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          normalized_name: string | null
+          notes: string | null
+          priority: number
+          scorecard_id: number | null
+          spring_term_start: string | null
+          state: string | null
+          status: Database["public"]["Enums"]["outreach_institution_status"]
+          student_org_url: string | null
+          type: Database["public"]["Enums"]["outreach_institution_type"]
+          undergrad_size: number | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          calendar_url?: string | null
+          city?: string | null
+          college_id?: string | null
+          control?: Database["public"]["Enums"]["outreach_control"] | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          normalized_name?: string | null
+          notes?: string | null
+          priority?: number
+          scorecard_id?: number | null
+          spring_term_start?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["outreach_institution_status"]
+          student_org_url?: string | null
+          type?: Database["public"]["Enums"]["outreach_institution_type"]
+          undergrad_size?: number | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          calendar_url?: string | null
+          city?: string | null
+          college_id?: string | null
+          control?: Database["public"]["Enums"]["outreach_control"] | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          normalized_name?: string | null
+          notes?: string | null
+          priority?: number
+          scorecard_id?: number | null
+          spring_term_start?: string | null
+          state?: string | null
+          status?: Database["public"]["Enums"]["outreach_institution_status"]
+          student_org_url?: string | null
+          type?: Database["public"]["Enums"]["outreach_institution_type"]
+          undergrad_size?: number | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_institutions_college_id_fkey"
+            columns: ["college_id"]
+            isOneToOne: false
+            referencedRelation: "colleges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      outreach_sources: {
+        Row: {
+          created_at: string
+          id: string
+          institution_id: string
+          last_checked_at: string | null
+          source_type: Database["public"]["Enums"]["outreach_source_type"]
+          title: string | null
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          institution_id: string
+          last_checked_at?: string | null
+          source_type?: Database["public"]["Enums"]["outreach_source_type"]
+          title?: string | null
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          institution_id?: string
+          last_checked_at?: string | null
+          source_type?: Database["public"]["Enums"]["outreach_source_type"]
+          title?: string | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_sources_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       participants: {
         Row: {
           created_at: string
@@ -1483,6 +1601,25 @@ export type Database = {
       contact_role: "poc" | "captain" | "faculty"
       country: "india" | "usa"
       league_status: "draft" | "upcoming" | "live" | "completed"
+      outreach_control: "public" | "private_nonprofit" | "for_profit"
+      outreach_institution_status:
+        | "not_started"
+        | "researching"
+        | "contacting"
+        | "captain_signed"
+        | "closed"
+      outreach_institution_type: "university" | "college" | "school" | "organization"
+      outreach_source_type:
+        | "official_site"
+        | "student_org_directory"
+        | "club_page"
+        | "department_page"
+        | "faculty_page"
+        | "club_instagram"
+        | "discord_invite"
+        | "campus_newspaper"
+        | "esports_page"
+        | "other"
       payment_status: "pending" | "paid"
       prize_type: "cash" | "cash_plus_merch" | "merch_only"
       registration_stage:
@@ -1615,6 +1752,21 @@ export const Constants = {
       contact_role: ["poc", "captain", "faculty"],
       country: ["india", "usa"],
       league_status: ["draft", "upcoming", "live", "completed"],
+      outreach_control: ["public", "private_nonprofit", "for_profit"],
+      outreach_institution_status: ["not_started", "researching", "contacting", "captain_signed", "closed"],
+      outreach_institution_type: ["university", "college", "school", "organization"],
+      outreach_source_type: [
+        "official_site",
+        "student_org_directory",
+        "club_page",
+        "department_page",
+        "faculty_page",
+        "club_instagram",
+        "discord_invite",
+        "campus_newspaper",
+        "esports_page",
+        "other",
+      ],
       payment_status: ["pending", "paid"],
       prize_type: ["cash", "cash_plus_merch", "merch_only"],
       registration_stage: [

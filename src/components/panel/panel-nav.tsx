@@ -5,6 +5,7 @@ import {
   LayoutDashboardIcon,
   MessageCircleIcon,
   SearchIcon,
+  SendIcon,
   TrophyIcon,
   UsersIcon,
   type LucideIcon,
@@ -25,11 +26,12 @@ const ADMIN_ITEMS: Item[] = [
     label: "Overview",
     icon: LayoutDashboardIcon,
     // Overview also owns the colleges list and editors; Manage Admins / More pages keep it highlighted too.
-    match: (p) => !/^\/admin\/(search|chats|pocs)(\/|$)/.test(p),
+    match: (p) => !/^\/admin\/(search|chats|pocs|outreach)(\/|$)/.test(p),
   },
   { href: "/admin/search", label: "Search", icon: SearchIcon, match: (p) => p.startsWith("/admin/search") },
   { href: "/admin/chats", label: "Chats", icon: MessageCircleIcon, match: (p) => p.startsWith("/admin/chats"), chats: true },
   { href: "/admin/pocs", label: "POCs", icon: UsersIcon, match: (p) => p.startsWith("/admin/pocs") },
+  { href: "/admin/outreach", label: "Outreach", icon: SendIcon, match: (p) => p.startsWith("/admin/outreach") },
 ];
 
 const POC_ITEMS: Item[] = [
