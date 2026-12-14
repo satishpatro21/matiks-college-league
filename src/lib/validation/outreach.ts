@@ -120,7 +120,7 @@ export const contactSchema = z
         break;
       case "discord":
         value = normalizeUrl(value) ?? "";
-        if (!/^https:\/\/(www\.)?(discord\.gg|discord\.com\/invite)\//i.test(value))
+        if (!/^https:\/\/(www\.)?(discord\.gg|discord(app)?\.com\/invite)\//i.test(value))
           ctx.addIssue({ code: "custom", message: "Discord: use a public invite link (discord.gg/…)" });
         break;
       case "contact_form":
